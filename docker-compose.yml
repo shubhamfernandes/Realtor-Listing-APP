@@ -1,0 +1,47 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: larazilo_app
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    depends_on:
+      - db
+    networks:
+      - larazilo
+
+  web:
+    image: nginx:alpine
+    container_name: larazilo_web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - larazilo
+
+  db:
+    image: mysql:8.0
+    container_name: larazilo_db
+    environment:
+      MYSQL_DATABASE: larazilo
+      MYSQL_USER: larazilo
+      MYSQL_PASSWORD: larazilo
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - larazilo_db_data:/var/lib/mysql
+    networks:
+      - larazilo
+
+networks:
+  larazilo:
+
+volumes:
+  larazilo_db_data:
